@@ -1,0 +1,14 @@
+*.zip
+*.rar
+*.tar
+*.gz
+
+error_log
+*.log
+
+backup/
+
+.DS_Store
+Thumbs.db
+
+.git/index.lock

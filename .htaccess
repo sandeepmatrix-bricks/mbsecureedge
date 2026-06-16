@@ -1,0 +1,123 @@
+RewriteEngine On
+
+RewriteCond %{HTTPS} off
+
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+ 
+# ----------------------------------------------------------------------
+
+# 1. ENFORCE HTTPS & CANONICAL URL (NON-WWW)
+
+# ----------------------------------------------------------------------
+
+RewriteEngine On
+
+RewriteBase /
+ 
+# Force HTTPS
+
+RewriteCond %{HTTPS} off
+
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+ 
+# Remove WWW
+
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+ 
+# ----------------------------------------------------------------------
+
+# 2. CLEAN URLS (REMOVE .HTML EXTENSION)
+
+# ----------------------------------------------------------------------
+
+# Redirect /page.html to /page
+
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(.+)\.html [NC]
+
+RewriteRule ^ /%1 [R=301,L]
+
+# Internally map /page to /page.html (User stays at /page)
+
+RewriteCond %{REQUEST_FILENAME} !-d
+
+RewriteCond %{REQUEST_FILENAME} !-f
+
+RewriteCond %{REQUEST_FILENAME}.html -f
+
+RewriteRule ^([^\.]+)$ $1.html [NC,L]
+
+# ----------------------------------------------------------------------
+
+# 3. GZIP COMPRESSION (Reduces transfer size by 70-80%)
+
+# ----------------------------------------------------------------------
+<IfModule mod_deflate.c>
+
+    AddOutputFilterByType DEFLATE text/plain
+
+    AddOutputFilterByType DEFLATE text/html
+
+    AddOutputFilterByType DEFLATE text/xml
+
+    AddOutputFilterByType DEFLATE text/css
+
+    AddOutputFilterByType DEFLATE application/xml
+
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+
+    AddOutputFilterByType DEFLATE application/rss+xml
+
+    AddOutputFilterByType DEFLATE application/javascript
+
+    AddOutputFilterByType DEFLATE application/x-javascript
+
+    AddOutputFilterByType DEFLATE image/svg+xml
+
+    AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+ 
+
+
+# ----------------------------------------------------------------------
+
+# 6. ERROR HANDLING
+
+# ----------------------------------------------------------------------
+
+ErrorDocument 404 /index.html
+
+# ----------------------------------------------------------------------
+
+# 7. PHP CONFIGURATION (cPanel Handler)
+
+# ----------------------------------------------------------------------
+<IfModule mime_module>
+
+  AddHandler application/x-httpd-ea-php81___lsphp .php .php8 .phtml
+</IfModule>
+<IfModule mod_headers.c>
+
+    # 1. Enable Aggressive Caching for WebP
+<FilesMatch "\.(webp|svg|ico)$">
+
+        Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+  
+</IfModule>
+ 
+ 
+RewriteEngine On
+ 
+ 
+RewriteEngine On
+RewriteRule ^index$ https://mbsecureedge.com/ [R=301,L]
+RewriteRule ^index\.html$ https://mbsecureedge.com/ [R=301,L]
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php83” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php83___lsphp .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
